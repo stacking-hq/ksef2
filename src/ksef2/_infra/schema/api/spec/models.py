@@ -335,6 +335,12 @@ class BuyerIdentifierType(StrEnum):
     None_ = "None"
 
 
+class CertificateContextIdentifierType(StrEnum):
+    Nip = "Nip"
+    InternalId = "InternalId"
+    PeppolId = "PeppolId"
+
+
 class CertificateEffectiveSubjectLimits(BaseModel):
     maxCertificates: int | None = None
 
@@ -371,6 +377,10 @@ class CertificateEnrollmentDataResponse(BaseModel):
     organizationIdentifier: str | None = None
     """
     Identyfikator organizacji.
+    """
+    organizationalUnitName: str | None = None
+    """
+    Identyfikator kontekstu.
     """
 
 
@@ -476,7 +486,9 @@ class CollectiveIdentifierEffectiveContextLimits(BaseModel):
 
 
 class CollectiveIdentifierInvoicesQueryRequest(BaseModel):
-    collectiveIdentifierNumbers: list[str]
+    collectiveIdentifierNumbers: Annotated[
+        list[str], Field(max_length=10, min_length=1)
+    ]
     """
     Numery identyfikatorów zbiorczych. Maksymalna liczba to 10.
     """
@@ -574,6 +586,17 @@ class CommonSessionStatus(StrEnum):
 class CompressionType(StrEnum):
     Zip = "Zip"
     TarGz = "TarGz"
+
+
+class CreateInternalIdRequest(BaseModel):
+    id: Annotated[str, Field(pattern="^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$")]
+    """
+    Identyfikator wewnętrzny.
+    """
+    name: Annotated[str, Field(max_length=256, min_length=1)]
+    """
+    Nazwa jednostki.
+    """
 
 
 class CurrencyCode(StrEnum):
@@ -1235,17 +1258,22 @@ class IndirectPermissionsTargetIdentifierType(StrEnum):
     InternalId = "InternalId"
 
 
-class InternalId(RootModel[str]):
-    root: Annotated[
-        str,
-        Field(
-            max_length=16,
-            min_length=16,
-            pattern="^[1-9]((\\d[1-9])|([1-9]\\d))\\d{7}-\\d{5}$",
-        ),
-    ]
+class InternalId(BaseModel):
     """
-    Identyfikator wewnętrzny, składający się z numeru NIP i 5 cyfr.
+    Identyfikator wewnętrzny.
+    """
+
+    id: str
+    """
+    Wartość identyfikatora.
+    """
+    name: Annotated[str, Field(max_length=256, min_length=1)]
+    """
+    Nazwa.
+    """
+    dateCreated: AwareDatetime
+    """
+    Data utworzenia identyfikatora w systemie.
     """
 
 
@@ -1834,6 +1862,36 @@ class QueryCertificatesRequest(BaseModel):
     """
     Filtruje certyfikaty, które wygasają po podanej dacie.
     """
+    contextIdentifierType: CertificateContextIdentifierType | None = None
+    """
+    Typ identyfikatora kontekstu. Wymagany łącznie z `contextIdentifierValue`.
+    """
+    contextIdentifierValue: str | None = None
+    """
+    Wartość identyfikatora kontekstu. Wymagana łącznie z `contextIdentifierType`. Wyszukiwanie jest częściowe, czyli zwracane są certyfikaty, których identyfikator kontekstu zaczyna się od podanego ciągu znaków.
+    """
+
+
+class QueryInternalIdsRequest(BaseModel):
+    id: str | None = None
+    """
+    Identyfikator wewnętrzny.
+    """
+    name: str | None = None
+    """
+    Nazwa jednostki.
+    """
+
+
+class QueryInternalIdsResponse(BaseModel):
+    internalIds: list[InternalId]
+    """
+    Lista identyfikatorów wewnętrznych.
+    """
+    continuationToken: str
+    """
+    Token służący do pobrania kolejnej strony wyników. Jeśli jest pusty, to nie ma kolejnych stron.
+    """
 
 
 class QueryPeppolProvidersResponse(BaseModel):
@@ -2322,6 +2380,21 @@ class TokenInfo(BaseModel):
     """
 
 
+class TokenLimitsResponse(BaseModel):
+    """
+    Informacje o limicie tokenów KSeF w bieżącym kontekście.
+    """
+
+    remaining: int
+    """
+    Liczba tokenów, które można jeszcze wygenerować w kontekście.
+    """
+    limit: int
+    """
+    Maksymalna liczba tokenów w kontekście.
+    """
+
+
 class TokenPermissionCodeRev2(StrEnum):
     InvoiceRead = "InvoiceRead"
     InvoiceWrite = "InvoiceWrite"
@@ -2383,7 +2456,7 @@ class TokenStatusFilterRev2(StrEnum):
     | Failed | Nie udało się aktywować tokena. Należy wygenerować nowy token, obecny nie może być wykorzystywany do uwierzytelniania. |
     | NotYetActive | Token został wygenerowany poprawnie natomiast, termin jego ważności jeszcze się nie rozpoczął. |
     | AwaitingApproval | Token został wygenerowany za pomocą tokena KSeF i oczekuje na zatwierdzenie. Do czasu zatwierdzenia nie może być używany do uwierzytelniania. |
-    | ApprovalExpired | Upłynął czas 24 godzin oczekiwania na zatwierdzenie. Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
+    | ApprovalExpired | Upłynął czas na zatwierdzenie (24 godziny od nadania statusu `AwaitingApproval`). Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
     | Expired | Termin ważności tokena upłynął. |
 
     """
@@ -2457,7 +2530,7 @@ class TokenStatusRev2Code(StrEnum):
     | Failed | Aktywacja tokenu zakończona niepowodzeniem | Nie udało się aktywować tokenu. Należy wygenerować nowy token.            Obecny token nie może być wykorzystywany do uwierzytelniania. |
     | NotYetActive | Token jeszcze nieaktywny | Token został wygenerowany poprawnie, ale okres jego ważności            jeszcze się nie rozpoczął. |
     | AwaitingApproval | Token oczekuje na zatwierdzenie | Token został wygenerowany za pomocą tokena KSeF i oczekuje na zatwierdzenie. Do czasu zatwierdzenia nie może być używany do uwierzytelniania. |
-    | ApprovalExpired | Upłynął termin zatwierdzenia tokena | Upłynął czas 24 godzin oczekiwania na zatwierdzenie. Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
+    | ApprovalExpired | Upłynął termin zatwierdzenia tokena | Upłynął czas na zatwierdzenie (24 godziny od nadania statusu `AwaitingApproval`). Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
     | Expired | Token wygasł | Termin ważności tokenu upłynął. |
     | FutureValue |  | Status tokenu nieznany w momencie wydania bieżącej wersji modelu.            Rzeczywisty kod statusu jest dostępny w polu `rawCode`,            a jego nazwa w polu `displayName`. |
 
@@ -2559,6 +2632,13 @@ class UnauthorizedProblemDetails(BaseModel):
     timestamp: AwareDatetime
     """
     Data i czas wystąpienia błędu w UTC.
+    """
+
+
+class UpdateInternalIdRequest(BaseModel):
+    name: Annotated[str, Field(max_length=256, min_length=1)]
+    """
+    Nazwa.
     """
 
 
@@ -2930,6 +3010,26 @@ class BatchFilePartInfo(BaseModel):
     fileHash: Annotated[str, Field(max_length=44, min_length=44)]
     """
     Skrót SHA256 zaszyfrowanej części pliku paczki, zakodowany w formacie Base64.
+    """
+
+
+class CertificateContextIdentifier(BaseModel):
+    """
+    Identyfikator kontekstu certyfikatu.
+    | Type | Value |
+    | --- | --- |
+    | Nip | 10 cyfrowy numer NIP |
+    | InternalId | Dwuczłonowy identyfikator składający się z numeru NIP i 5 cyfr: `{nip}-{5_cyfr}` |
+    | PeppolId | Identyfikator dostawcy usług Peppol |
+    """
+
+    type: CertificateContextIdentifierType
+    """
+    Typ identyfikatora.
+    """
+    value: str
+    """
+    Wartość identyfikatora.
     """
 
 
@@ -4547,7 +4647,7 @@ class TokenStatusRev2(BaseModel):
     | Failed | Aktywacja tokenu zakończona niepowodzeniem | Nie udało się aktywować tokenu. Należy wygenerować nowy token.            Obecny token nie może być wykorzystywany do uwierzytelniania. |
     | NotYetActive | Token jeszcze nieaktywny | Token został wygenerowany poprawnie, ale okres jego ważności            jeszcze się nie rozpoczął. |
     | AwaitingApproval | Token oczekuje na zatwierdzenie | Token został wygenerowany za pomocą tokena KSeF i oczekuje na zatwierdzenie. Do czasu zatwierdzenia nie może być używany do uwierzytelniania. |
-    | ApprovalExpired | Upłynął termin zatwierdzenia tokena | Upłynął czas 24 godzin oczekiwania na zatwierdzenie. Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
+    | ApprovalExpired | Upłynął termin zatwierdzenia tokena | Upłynął czas na zatwierdzenie (24 godziny od nadania statusu `AwaitingApproval`). Token nie może już zostać zatwierdzony ani być wykorzystywany do uwierzytelniania. Należy ponownie zainicjować generowanie nowego tokena. |
     | Expired | Token wygasł | Termin ważności tokenu upłynął. |
     | FutureValue |  | Status tokenu nieznany w momencie wydania bieżącej wersji modelu.            Rzeczywisty kod statusu jest dostępny w polu `rawCode`,            a jego nazwa w polu `displayName`. |
 
@@ -4714,6 +4814,10 @@ class CertificateListItem(BaseModel):
     requestDate: AwareDatetime
     """
     Data złożenia wniosku certyfikacyjnego.
+    """
+    contextIdentifier: CertificateContextIdentifier | None = None
+    """
+    Identyfikator kontekstu.
     """
 
 
