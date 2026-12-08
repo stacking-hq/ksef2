@@ -5,6 +5,8 @@ from functools import singledispatch
 from typing import assert_never, overload
 
 from ksef2._domain.models.certificates import (
+    CertificateContextIdentifier,
+    CertificateContextIdentifierType,
     CertificateEnrollmentData,
     CertificateEnrollmentResponse,
     CertificateEnrollmentStatusResponse,
@@ -58,6 +60,18 @@ def from_spec(
 def from_spec(
     response: spec.CertificateSubjectIdentifierType,
 ) -> str: ...
+
+
+@overload
+def from_spec(
+    response: spec.CertificateContextIdentifier,
+) -> CertificateContextIdentifier: ...
+
+
+@overload
+def from_spec(
+    response: spec.CertificateContextIdentifierType,
+) -> CertificateContextIdentifierType: ...
 
 
 @overload
@@ -138,6 +152,7 @@ def _(
         unique_identifier=response.uniqueIdentifier,
         organization_name=response.organizationName,
         organization_identifier=response.organizationIdentifier,
+        organizational_unit_name=response.organizationalUnitName,
     )
 
 
@@ -173,11 +188,39 @@ def _(c: spec.CertificateListItem) -> CertificateInfo:
         type=from_spec(c.type),
         status=from_spec(c.status),
         subject_identifier=from_spec(c.subjectIdentifier),
+        context_identifier=from_spec(c.contextIdentifier)
+        if c.contextIdentifier is not None
+        else None,
         valid_from=c.validFrom,
         valid_to=c.validTo,
         request_date=c.requestDate,
         last_use_date=c.lastUseDate,
     )
+
+
+@_from_spec.register
+def _(
+    response: spec.CertificateContextIdentifier,
+) -> CertificateContextIdentifier:
+    return CertificateContextIdentifier(
+        type=from_spec(response.type),
+        value=response.value,
+    )
+
+
+@_from_spec.register
+def _(
+    response: spec.CertificateContextIdentifierType,
+) -> CertificateContextIdentifierType:
+    match response:
+        case spec.CertificateContextIdentifierType.Nip:
+            return "nip"
+        case spec.CertificateContextIdentifierType.InternalId:
+            return "internal_id"
+        case spec.CertificateContextIdentifierType.PeppolId:
+            return "peppol_id"
+        case _ as unreachable:  # pyright: ignore[reportUnnecessaryComparison]
+            assert_never(unreachable)
 
 
 @_from_spec.register

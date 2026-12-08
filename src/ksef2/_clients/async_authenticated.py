@@ -15,6 +15,7 @@ from ksef2._clients.async_collective_identifiers import (
 )
 from ksef2._clients.async_encryption import AsyncEncryptionClient
 from ksef2._clients.async_invoice_sessions import AsyncInvoiceSessionsClient
+from ksef2._clients.async_internal_ids import AsyncInternalIdsClient
 from ksef2._clients.async_invoices import AsyncInvoicesClient
 from ksef2._clients.async_limits import AsyncLimitsClient
 from ksef2._clients.async_online import AsyncOnlineSessionClient
@@ -708,6 +709,15 @@ class AsyncAuthenticatedClient:
             The collective invoice identifier branch.
         """
         return AsyncCollectiveIdentifiersClient(self._authed_transport)
+
+    @cached_property
+    def internal_ids(self) -> AsyncInternalIdsClient:
+        """Return the internal identifier branch of the NIP context.
+
+        Returns:
+            The internal identifier branch.
+        """
+        return AsyncInternalIdsClient(self._authed_transport)
 
     @cached_property
     def tokens(self) -> AsyncTokensClient:

@@ -123,6 +123,7 @@ class TokenRoutes(Route):
     LIST_TOKENS_REV2 = (HttpMethod.GET, "/tokens/rev2")
     TOKEN_STATUS_REV2 = (HttpMethod.GET, "/tokens/rev2/{referenceNumber}")
     APPROVE_TOKEN = (HttpMethod.POST, "/tokens/{referenceNumber}/approve")
+    LIMITS = (HttpMethod.GET, "/tokens/limits")
 
 
 class AuthRoutes(Route):
@@ -189,6 +190,12 @@ class CollectiveIdentifierRoutes(Route):
     LIST_INVOICES = (HttpMethod.POST, "/collective-identifiers/invoices")
 
 
+class InternalIdRoutes(Route):
+    CREATE = (HttpMethod.POST, "/internal-ids")
+    QUERY = (HttpMethod.POST, "/internal-ids/query")
+    UPDATE = (HttpMethod.POST, "/internal-ids/{internalId}")
+
+
 class CertificateRoutes(Route):
     LIMITS = (HttpMethod.GET, "/certificates/limits")
     ENROLLMENT_DATA = (HttpMethod.GET, "/certificates/enrollments/data")
@@ -213,6 +220,7 @@ ALL_ROUTES = [
     *SessionRoutes,
     *InvoiceRoutes,
     *CollectiveIdentifierRoutes,
+    *InternalIdRoutes,
 ]
 
 RETRYABLE_POST_PATHS = frozenset(
@@ -222,6 +230,7 @@ RETRYABLE_POST_PATHS = frozenset(
         InvoiceRoutes.QUERY_METADATA,
         CollectiveIdentifierRoutes.QUERY,
         CollectiveIdentifierRoutes.LIST_INVOICES,
+        InternalIdRoutes.QUERY,
         CertificateRoutes.QUERY,
         CertificateRoutes.RETRIEVE,
         QueryPermissionsRoutes.QUERY_PERSONAL_GRANTS,

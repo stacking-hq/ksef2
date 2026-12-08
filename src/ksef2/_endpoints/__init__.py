@@ -9,6 +9,7 @@ from ksef2._endpoints import (
     auth as auth,
     invoices as invoices,
     collective_identifiers as collective_identifiers,
+    internal_ids as internal_ids,
     certificates as certificates,
     session as session,
 )
@@ -67,6 +68,12 @@ __collective_identifier_endpoints__ = [
     EndpointRef("GET", routes.CollectiveIdentifierRoutes.LIST_INVOICES),
 ]
 
+__internal_id_endpoints__ = [
+    EndpointRef("POST", routes.InternalIdRoutes.CREATE),
+    EndpointRef("POST", routes.InternalIdRoutes.QUERY),
+    EndpointRef("POST", routes.InternalIdRoutes.UPDATE),
+]
+
 __session_endpoints__ = [
     EndpointRef("POST", routes.SessionRoutes.OPEN_ONLINE),
     EndpointRef("POST", routes.SessionRoutes.TERMINATE_ONLINE),
@@ -99,6 +106,7 @@ __tokens_endpoints__ = [
     EndpointRef("GET", routes.TokenRoutes.TOKEN_STATUS_REV2),
     EndpointRef("POST", routes.TokenRoutes.GENERATE_TOKEN_REV2),
     EndpointRef("POST", routes.TokenRoutes.APPROVE_TOKEN),
+    EndpointRef("GET", routes.TokenRoutes.LIMITS),
 ]
 
 __permissions_endpoints__ = [
@@ -163,6 +171,7 @@ __all_endpoints__: list[EndpointRef] = [
     *__invoices_query_endpoints__,
     *__invoices_status_endpoints__,
     *__collective_identifier_endpoints__,
+    *__internal_id_endpoints__,
     *__peppol_endpoints__,
     *__session_endpoints__,
     *__testdata_endpoints__,

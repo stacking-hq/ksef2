@@ -196,6 +196,8 @@ from ksef2._domain.models import (
 )
 from ksef2._domain.models.certificates import (
     Certificate,
+    CertificateContextIdentifier,
+    CertificateContextIdentifierType,
     CertificateEnrollmentResponse,
     CertificateEnrollmentStatusResponse,
     CertificateQuota,
@@ -205,6 +207,7 @@ from ksef2._domain.models.certificates import (
     RevocationReason,
     SubjectIdentifier,
 )
+from ksef2._domain.models.internal_ids import InternalId
 from ksef2._domain.models.encryption import (
     CertUsage,
     CertUsageEnum,
@@ -216,6 +219,7 @@ from ksef2._domain.models.limits import (
     SubjectEnrollmentLimits,
 )
 from ksef2._domain.models.pagination import (
+    InternalIdParams,
     ListSessionsQuery,
     OffsetPaginationParams,
     Page,
@@ -230,12 +234,14 @@ from ksef2._domain.models.session import (
 from ksef2._domain.models.tokens import (
     GenerateTokenResponse,
     TokenFailure,
+    TokenQuota,
     TokenStatusResponse,
 )
 from ksef2._domain.models.auth import (
     ContextIdentifierTypeEnum,
 )
 from ksef2._domain.models.certificates import (
+    CertificateContextIdentifierTypeEnum,
     CertificateStatusEnum,
     CertificateTypeEnum,
     RevocationReasonEnum,
@@ -484,6 +490,11 @@ __all__ = [
     "Certificate",
     "CertificateInfo",
     "CertificateLimitsResponse",
+    "CertificateContextIdentifier",
+    "CertificateContextIdentifierType",
+    "InternalId",
+    "InternalIdParams",
+    "TokenQuota",
     "CertificateQuota",
     "CertificateSerialNumber",
     "CertificateStatusValue",
@@ -510,6 +521,7 @@ __all__ = [
     "PeppolProvider",
     "ListPeppolProvidersResponse",
     "ContextIdentifierTypeEnum",
+    "CertificateContextIdentifierTypeEnum",
     "CertificateStatusEnum",
     "CertificateTypeEnum",
     "RevocationReasonEnum",

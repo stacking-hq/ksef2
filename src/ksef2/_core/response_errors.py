@@ -122,6 +122,7 @@ _NOT_FOUND_CODES = frozenset(
         exceptions.ExceptionCode.ENROLLMENT_NOT_FOUND,
         exceptions.ExceptionCode.CERTIFICATE_NOT_FOUND,
         exceptions.ExceptionCode.COLLECTIVE_INVOICE_NOT_FOUND,
+        exceptions.ExceptionCode.INTERNAL_ID_NOT_FOUND,
     }
 )
 
@@ -269,9 +270,34 @@ _CODE_HINTS: dict[int, str] = {
         "Authenticate with an accepted XAdES signature or "
         "the National Node before approving the token."
     ),
+    25012: (
+        "Request enrollment data only for a context you hold permissions in, or "
+        "call `get_enrollment_data()` without `context_identifier`."
+    ),
+    25013: (
+        "The CSR restricts the certificate to a context you hold no permissions in. "
+        "Build the CSR from `get_enrollment_data(context_identifier=...)` for an "
+        "authorized context."
+    ),
+    25016: (
+        "Put the `organizational_unit_name` returned by `get_enrollment_data()` in "
+        "the CSR as its single `OU` attribute, for example `nip-5265877635`."
+    ),
     26006: (
-        "Check the token limit with `get_context_limits()` and "
+        "Check the token quota with `tokens.get_limits()` and "
         "revoke an unused token before generating another."
+    ),
+    27001: (
+        "The internal identifier already exists. Find it with `internal_ids.list()` "
+        "or rename it with `internal_ids.update()`."
+    ),
+    27002: (
+        "The NIP part of the internal identifier must be the NIP of the "
+        "authenticated context."
+    ),
+    27003: (
+        "Check the identifier with `internal_ids.list()`, or create it first with "
+        "`internal_ids.create()`."
     ),
     30001: (
         "The subject or person already exists on KSeF TEST. Reuse it, or remove it "

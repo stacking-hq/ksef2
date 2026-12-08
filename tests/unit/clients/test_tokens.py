@@ -44,6 +44,37 @@ class TestTokensClient:
         assert call.method == "POST"
         assert str(call.path) == TokenRoutes.GENERATE_TOKEN_REV2
 
+    def test_generate_keeps_a_token_outside_the_documented_format(
+        self,
+        tokens_client: TokensClient,
+        fake_transport: FakeTransport,
+    ):
+        reference_number = "20261208-EC-0123456789-0123456789-AB"
+        fake_transport.enqueue(
+            {"referenceNumber": reference_number, "token": "future|format|token"}
+        )
+
+        result = tokens_client.generate(
+            permissions=["invoice_read"],
+            description="Test token",
+        )
+
+        assert result.token == "future|format|token"
+
+    def test_get_limits(
+        self,
+        tokens_client: TokensClient,
+        fake_transport: FakeTransport,
+    ):
+        fake_transport.enqueue({"remaining": 7, "limit": 10})
+
+        result = tokens_client.get_limits()
+
+        assert result == tokens.TokenQuota(limit=10, remaining=7)
+        call = fake_transport.calls[0]
+        assert call.method == "GET"
+        assert str(call.path) == TokenRoutes.LIMITS
+
     @legacy_api
     def test_wait_for_activation_polls_until_active(
         self,

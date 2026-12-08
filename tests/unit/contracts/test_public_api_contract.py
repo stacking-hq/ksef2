@@ -15,6 +15,7 @@ import ksef2.testdata as public_testdata
 
 
 PUBLIC_DOMAIN_ALIAS_NAMES = (
+    "CertificateContextIdentifierType",
     "CertificateSerialNumber",
     "CertificateStatusValue",
     "CertificateTypeValue",
@@ -32,6 +33,7 @@ PUBLIC_RUNTIME_ENUM_AND_HELPER_NAMES = (
     "AuthContextIdentifierTypeEnum",
     "AuthorizationPermissionTypeEnum",
     "AuthorizationSubjectIdentifierTypeEnum",
+    "CertificateContextIdentifierTypeEnum",
     "CertificateStatusEnum",
     "CertificateTypeEnum",
     "ContextIdentifierTypeEnum",

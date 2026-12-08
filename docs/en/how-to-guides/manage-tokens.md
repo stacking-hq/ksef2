@@ -146,6 +146,23 @@ iteration follow the same cursor chain, and `next_cursor` is `None` only after
 the last page. An empty page on its own does not end the walk. In async code the
 same read is `second = await auth.tokens.list().page(cursor)`.
 
+## Check the token quota
+
+Each context can hold a limited number of tokens. Tokens in the `active`,
+`not_yet_active`, `pending` and `awaiting_approval` statuses count against it.
+
+```python
+quota = auth.tokens.get_limits()
+
+# TokenQuota
+# {
+#   "limit": 10,
+#   "remaining": 7
+# }
+```
+
+When `remaining` is `0`, revoke an unused token before generating another.
+
 ## Inspect or revoke one token
 
 Use the token reference number for later lifecycle operations.

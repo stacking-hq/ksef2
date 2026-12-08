@@ -15,6 +15,7 @@ from ksef2._clients._pagination_cursor import OffsetCursor
 from ksef2._core import exceptions
 from ksef2._core.async_protocols import AsyncMiddleware
 from ksef2._domain.models.certificates import (
+    CertificateContextIdentifier,
     CertificateEnrollmentData,
     CertificateEnrollmentResponse,
     CertificateEnrollmentResumeState,
@@ -36,6 +37,7 @@ from ksef2._domain.models.certificates import (
 from ksef2._domain.models.pagination import OffsetPaginationParams, Page
 from ksef2._endpoints.async_certificates import AsyncCertificatesEndpoints
 from ksef2._infra.mappers.certificates import from_spec, to_spec
+from ksef2._infra.mappers.certificates.requests import context_identifier_type_to_spec
 
 
 @final
@@ -222,13 +224,32 @@ class AsyncCertificatesClient:
         """
         return from_spec(await self._endpoints.get_limits())
 
-    async def get_enrollment_data(self) -> CertificateEnrollmentData:
+    async def get_enrollment_data(
+        self,
+        *,
+        context_identifier: CertificateContextIdentifier | None = None,
+    ) -> CertificateEnrollmentData:
         """Return subject data needed to prepare a CSR for enrollment.
+
+        Args:
+            context_identifier: Context the certificate should be restricted to.
+                KSeF then returns ``organizational_unit_name``, the ``OU`` value to
+                put in the CSR. ``None`` requests data for an unrestricted
+                certificate.
 
         Returns:
             Subject data needed to prepare a CSR for enrollment.
         """
-        return from_spec(await self._endpoints.get_enrollment_data())
+        if context_identifier is None:
+            return from_spec(await self._endpoints.get_enrollment_data())
+        return from_spec(
+            await self._endpoints.get_enrollment_data(
+                contextIdentifierType=context_identifier_type_to_spec(
+                    context_identifier.type
+                ).value,
+                contextIdentifierValue=context_identifier.value,
+            )
+        )
 
     async def enroll(
         self,
@@ -370,6 +391,7 @@ class AsyncCertificatesClient:
         certificate_type: CertificateTypeValue | None = None,
         status: CertificateStatusValue | None = None,
         expires_after: datetime | str | None = None,
+        context_identifier: CertificateContextIdentifier | None = None,
         params: OffsetPaginationParams | None = None,
     ) -> CertificatesInfoList:
         parameters = params or OffsetPaginationParams()
@@ -380,6 +402,7 @@ class AsyncCertificatesClient:
                 certificate_type=certificate_type,
                 status=status,
                 expires_after=expires_after,
+                context_identifier=context_identifier,
             )
             body = to_spec(request)
         spec_resp = await self._endpoints.query(
@@ -503,6 +526,7 @@ class AsyncCertificatesClient:
         certificate_type: CertificateTypeValue | None = None,
         status: CertificateStatusValue | None = None,
         expires_after: datetime | str | None = None,
+        context_identifier: CertificateContextIdentifier | None = None,
         params: OffsetPaginationParams | None = None,
     ) -> AsyncPager[CertificateInfo]:
         """List the certificates of the authenticated context.
@@ -518,6 +542,8 @@ class AsyncCertificatesClient:
             certificate_type: Match this certificate type.
             status: Match this lifecycle status.
             expires_after: Match certificates that expire after this datetime or ISO 8601 string.
+            context_identifier: Match certificates restricted to this context. The
+                value matches as a prefix.
             params: Page size and offset of the first page; defaults are used when ``None``.
 
         Returns:
@@ -547,6 +573,7 @@ class AsyncCertificatesClient:
                 certificate_type=certificate_type,
                 status=status,
                 expires_after=expires_after,
+                context_identifier=context_identifier,
                 params=page_params,
             )
             return Page[CertificateInfo](

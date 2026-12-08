@@ -17,6 +17,7 @@ from ksef2._core import exceptions
 from ksef2._core.protocols import Middleware
 from ksef2._domain.models.base import validation_errors
 from ksef2._domain.models.certificates import (
+    CertificateContextIdentifier,
     CertificateEnrollmentData,
     CertificateEnrollmentResponse,
     CertificateEnrollmentResumeState,
@@ -38,6 +39,7 @@ from ksef2._domain.models.certificates import (
 from ksef2._domain.models.pagination import OffsetPaginationParams, Page
 from ksef2._endpoints.certificates import CertificatesEndpoints
 from ksef2._infra.mappers.certificates import from_spec, to_spec
+from ksef2._infra.mappers.certificates.requests import context_identifier_type_to_spec
 
 
 @final
@@ -224,13 +226,32 @@ class CertificatesClient:
         """
         return from_spec(self._endpoints.get_limits())
 
-    def get_enrollment_data(self) -> CertificateEnrollmentData:
+    def get_enrollment_data(
+        self,
+        *,
+        context_identifier: CertificateContextIdentifier | None = None,
+    ) -> CertificateEnrollmentData:
         """Return subject data needed to prepare a CSR for enrollment.
+
+        Args:
+            context_identifier: Context the certificate should be restricted to.
+                KSeF then returns ``organizational_unit_name``, the ``OU`` value to
+                put in the CSR. ``None`` requests data for an unrestricted
+                certificate.
 
         Returns:
             Subject data needed to prepare a CSR for enrollment.
         """
-        return from_spec(self._endpoints.get_enrollment_data())
+        if context_identifier is None:
+            return from_spec(self._endpoints.get_enrollment_data())
+        return from_spec(
+            self._endpoints.get_enrollment_data(
+                contextIdentifierType=context_identifier_type_to_spec(
+                    context_identifier.type
+                ).value,
+                contextIdentifierValue=context_identifier.value,
+            )
+        )
 
     def enroll(
         self,
@@ -372,6 +393,7 @@ class CertificatesClient:
         certificate_type: CertificateTypeValue | None = None,
         status: CertificateStatusValue | None = None,
         expires_after: datetime | str | None = None,
+        context_identifier: CertificateContextIdentifier | None = None,
         params: OffsetPaginationParams | None = None,
     ) -> CertificatesInfoList:
         parameters = params or OffsetPaginationParams()
@@ -382,6 +404,7 @@ class CertificatesClient:
                 certificate_type=certificate_type,
                 status=status,
                 expires_after=expires_after,
+                context_identifier=context_identifier,
             )
             body = to_spec(request)
         spec_resp = self._endpoints.query(body=body, **parameters.to_query_params())
@@ -503,6 +526,7 @@ class CertificatesClient:
         certificate_type: CertificateTypeValue | None = None,
         status: CertificateStatusValue | None = None,
         expires_after: datetime | str | None = None,
+        context_identifier: CertificateContextIdentifier | None = None,
         params: OffsetPaginationParams | None = None,
     ) -> Pager[CertificateInfo]:
         """List the certificates of the authenticated context.
@@ -518,6 +542,8 @@ class CertificatesClient:
             certificate_type: Match this certificate type.
             status: Match this lifecycle status.
             expires_after: Match certificates that expire after this datetime or ISO 8601 string.
+            context_identifier: Match certificates restricted to this context. The
+                value matches as a prefix.
             params: Page size and offset of the first page; defaults are used when ``None``.
 
         Returns:
@@ -547,6 +573,7 @@ class CertificatesClient:
                 certificate_type=certificate_type,
                 status=status,
                 expires_after=expires_after,
+                context_identifier=context_identifier,
                 params=page_params,
             )
             return Page[CertificateInfo](

@@ -28,6 +28,7 @@ from ksef2._domain.models.tokens import (
 )
 from ksef2._domain.types import (
     CollectiveIdentifierQueryParams,
+    InternalIdQueryParams,
     InvoiceMetadataQueryParams,
     ListSessionsQueryParams,
     ListTokensQueryParams,
@@ -151,6 +152,10 @@ class CollectiveIdentifierParams(
 
     page_size: int = Field(default=10, ge=10, le=200)
     """Number of results per page (10–200)."""
+
+
+class InternalIdParams(KSeFBaseParams[InternalIdQueryParams], PageSizeMixin):
+    """Continuation-token pagination for internal identifier queries."""
 
 
 class SessionFiltersMixin(BaseModel):

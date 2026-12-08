@@ -17,6 +17,7 @@ from ksef2._domain.models.tokens import (
     TokenInfo,
     TokenFailure,
     TokenPermission,
+    TokenQuota,
     TokenStatus,
     TokenStatusEnum,
     TokenStatusResponse,
@@ -46,6 +47,10 @@ def from_spec(
 def from_spec(
     response: spec.QueryTokensResponseItem | spec.QueryTokensResponseItemRev2,
 ) -> TokenInfo: ...
+
+
+@overload
+def from_spec(response: spec.TokenLimitsResponse) -> TokenQuota: ...
 
 
 @overload
@@ -101,6 +106,11 @@ def _from_spec(response: BaseModel | Enum) -> object:
         f"No mapper registered for {type(response).__name__}. "
         f"Register one with @_from_spec.register"
     )
+
+
+@_from_spec.register
+def _(response: spec.TokenLimitsResponse) -> TokenQuota:
+    return TokenQuota(limit=response.limit, remaining=response.remaining)
 
 
 @_from_spec.register

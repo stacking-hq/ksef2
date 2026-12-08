@@ -12,6 +12,23 @@
 - Add token approval, TEST approval expiry, context token limits, and the EU
   entity permission `collective_identifier_manage`.
 
+- Update the bundled OpenAPI specification to KSeF API 2.11.0. The raw
+  `spec.InternalId` model now describes an internal identifier record (`id`,
+  `name`, `dateCreated`) instead of a constrained string, following the
+  specification.
+- Add `auth.internal_ids` to create, list and rename the internal identifiers
+  of a NIP context, and the raw `auth.raw.internal_ids` endpoints.
+- Add `auth.tokens.get_limits()`, which returns the context's token quota as
+  `TokenQuota`.
+- Restrict certificates to one context: `get_enrollment_data()` accepts
+  `context_identifier` and returns the `OU` value as `organizational_unit_name`,
+  `certificates.list()` filters by `context_identifier`, and `CertificateInfo`
+  reports the context a certificate is restricted to.
+- Map KSeF codes `25012`–`25016` and `27001`–`27003`. Code `27003` raises
+  `KSeFNotFoundError`.
+- Accept a generated revision 2 token that does not match the format KSeF 2.11
+  documents, so the one-time token is not lost to a client-side check.
+
 ## v1.4.0 (2026-11-14)
 
 ### Fixed
