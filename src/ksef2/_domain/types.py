@@ -70,6 +70,22 @@ class CollectiveIdentifierQueryParams(TypedDict):
     """Number of results per page."""
 
 
+class CertificateEnrollmentDataQueryParams(TypedDict):
+    """Wire-format query parameters for certificate enrollment data."""
+
+    contextIdentifierType: NotRequired[Literal["Nip", "InternalId", "PeppolId"] | None]
+    """Type of the context the certificate should be restricted to."""
+    contextIdentifierValue: NotRequired[str | None]
+    """Value of the context the certificate should be restricted to."""
+
+
+class InternalIdQueryParams(TypedDict):
+    """Wire-format query parameters for internal identifier queries."""
+
+    pageSize: NotRequired[int | None]
+    """Number of results per page."""
+
+
 type CurrencyCodes = Literal[
     "AED",
     "AFN",

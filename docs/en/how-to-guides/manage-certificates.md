@@ -33,6 +33,48 @@ subject = auth.certificates.get_enrollment_data()
 
 Use the enrollment data when building the CSR in your certificate tooling.
 
+### Restrict a certificate to one context
+
+A certificate can be limited to one NIP, internal identifier or Peppol provider
+context. Ask for enrollment data for that context, then put the returned
+`organizational_unit_name` in the CSR as its only `OU` attribute.
+
+```python
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+
+from ksef2.models import CertificateContextIdentifier
+
+subject = auth.certificates.get_enrollment_data(
+    context_identifier=CertificateContextIdentifier(
+        type="internal_id", value="5265877635-12345"
+    ),
+)
+
+# CertificateEnrollmentData
+# {
+#   "common_name": "Example subject",
+#   "iso_country_code": "PL",
+#   "organizational_unit_name": "internalid-5265877635-12345"
+# }
+
+name = x509.Name(
+    [
+        x509.NameAttribute(NameOID.COMMON_NAME, subject.common_name),
+        x509.NameAttribute(NameOID.COUNTRY_NAME, subject.iso_country_code),
+        x509.NameAttribute(
+            NameOID.ORGANIZATIONAL_UNIT_NAME, subject.organizational_unit_name
+        ),
+        # Add the remaining subject attributes returned by KSeF.
+    ]
+)
+```
+
+You can only restrict a certificate to a context you hold permissions in. A
+restriction to an internal identifier needs a session authenticated with the NIP
+that owns it. An `offline` certificate cannot be restricted to a Peppol
+provider. Certificates without an `OU` attribute stay unrestricted.
+
 ## Enroll a certificate
 
 Submit a CSR and persist the returned enrollment reference.
@@ -123,6 +165,18 @@ no `response`.
 ```python
 for certificate in auth.certificates.list(status="active"):
     print(certificate.serial_number, certificate.name, certificate.valid_to)
+```
+
+Each `CertificateInfo` reports its `context_identifier`, or `None` for an
+unrestricted certificate. Filter by context with `context_identifier`; KSeF
+matches the value as a prefix:
+
+```python
+from ksef2.models import CertificateContextIdentifier
+
+restricted = auth.certificates.list(
+    context_identifier=CertificateContextIdentifier(type="nip", value="5265877635"),
+)
 ```
 
 ### Retrieve

@@ -194,6 +194,19 @@ class TokenInfo(KSeFBaseModel):
     """Additional status details, if any."""
 
 
+class TokenQuota(KSeFBaseModel):
+    """Token quota of the authenticated context.
+
+    Tokens in the ``active``, ``not_yet_active``, ``pending`` and
+    ``awaiting_approval`` statuses count against the limit.
+    """
+
+    limit: int
+    """Maximum number of tokens in the context."""
+    remaining: int
+    """Number of tokens that can still be generated in the context."""
+
+
 class QueryTokensResponse(KSeFBaseModel):
     """A single page of token search results."""
 

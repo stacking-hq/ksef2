@@ -163,6 +163,17 @@ class AsyncTokenEndpoints(AsyncBaseEndpoints):
             ),
         )
 
+    async def get_limits(self) -> spec.TokenLimitsResponse:
+        """Fetch the token quota of the authenticated context.
+
+        Returns:
+            The parsed KSeF response (``spec.TokenLimitsResponse``).
+        """
+        return self._parse(
+            await self._transport.get(path=routes.TokenRoutes.LIMITS),
+            spec.TokenLimitsResponse,
+        )
+
     async def revoke_token(self, reference_number: str) -> None:
         """Revoke a token by its reference number.
 

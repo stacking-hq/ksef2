@@ -86,3 +86,13 @@ reason = "Re-export of the ksef2.models class by the person-permission mapper; a
 path = "ksef2.infra.mappers.permissions.responses.query_person.PersonPermissionDetail.entity_last_name"
 kind = "exact"
 reason = "Re-export of the ksef2.models class by the person-permission mapper; attribute removed by #205, see the entry above."
+
+# KSeF API 2.11.0 redefined the InternalId schema from a constrained string into
+# an object (id, name, dateCreated) returned by POST /internal-ids/query. The
+# generated model follows the bundled OpenAPI specification, as
+# docs/en/reference/public-api.md states for schema-native models, so its
+# RootModel `root` attribute is gone; the CHANGELOG records the new shape.
+[[entry]]
+path = "ksef2.infra.schema.api.spec.models.InternalId.root"
+kind = "exact"
+reason = "KSeF API 2.11.0 turned the InternalId schema into an object with id, name and dateCreated; the regenerated model follows the bundled OpenAPI specification and no longer is a RootModel."

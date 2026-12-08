@@ -113,6 +113,22 @@ if cursor is not None:
 
 Odtwórz obiekt stronicowania z tymi samymi parametrami. Ten kursor zawiera stan kontynuacji KSeF dla tej kolekcji, a nie filtry. `.pages()` oraz zwykła iteracja korzystają z tego samego łańcucha kursorów, a `next_cursor` ma wartość `None` dopiero po ostatniej stronie. Sama pusta strona nie kończy przechodzenia po kolekcji. W kodzie asynchronicznym to samo odczytanie to `second = await auth.tokens.list().page(cursor)`.
 
+## Sprawdź limit tokenów
+
+Kontekst może mieć ograniczoną liczbę tokenów. Do limitu wliczają się tokeny w statusach `active`, `not_yet_active`, `pending` i `awaiting_approval`.
+
+```python
+quota = auth.tokens.get_limits()
+
+# TokenQuota
+# {
+#   "limit": 10,
+#   "remaining": 7
+# }
+```
+
+Gdy `remaining` wynosi `0`, unieważnij nieużywany token przed wygenerowaniem kolejnego.
+
 ## Sprawdź albo unieważnij jeden token
 
 Do późniejszych operacji użyj numeru referencyjnego tokena.

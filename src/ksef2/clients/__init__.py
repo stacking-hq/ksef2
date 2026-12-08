@@ -17,6 +17,7 @@ from ksef2._clients.async_collective_identifiers import (
     AsyncCollectiveIdentifiersClient,
 )
 from ksef2._clients.async_encryption import AsyncEncryptionClient
+from ksef2._clients.async_internal_ids import AsyncInternalIdsClient
 from ksef2._clients.async_invoice_sessions import AsyncInvoiceSessionsClient
 from ksef2._clients.async_invoices import AsyncInvoicesClient as _AsyncInvoicesClient
 from ksef2._clients.async_limits import AsyncLimitsClient
@@ -37,6 +38,7 @@ from ksef2._clients.certificates import CertificateEnrollment
 from ksef2._clients.certificates import CertificatesClient
 from ksef2._clients.collective_identifiers import CollectiveIdentifiersClient
 from ksef2._clients.encryption import EncryptionClient
+from ksef2._clients.internal_ids import InternalIdsClient
 from ksef2._clients.invoice_sessions import InvoiceSessionsClient
 from ksef2._clients.invoices import InvoicesClient as _InvoicesClient
 from ksef2._clients.limits import LimitsClient
@@ -109,6 +111,7 @@ __all__ = [
     "AsyncCertificatesClient",
     "AsyncCollectiveIdentifiersClient",
     "AsyncEncryptionClient",
+    "AsyncInternalIdsClient",
     "AsyncInvoiceSessionsClient",
     "AsyncInvoicesService",
     "AsyncLimitsClient",
@@ -128,6 +131,7 @@ __all__ = [
     "CollectiveIdentifiersClient",
     "Client",
     "EncryptionClient",
+    "InternalIdsClient",
     "InvoiceSessionsClient",
     "InvoicesService",
     "LimitsClient",

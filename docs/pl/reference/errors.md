@@ -294,12 +294,18 @@ Wskazówki do błędów API zależą najpierw od kodu KSeF, potem od statusu HTT
 | inny | 25003 | `KSeFApiError` | Fetch the subject data KSeF expects with `get_enrollment_data()` and build a new CSR before calling `enroll()`. |
 | inny | 25006 | `KSeFApiError` | KSeF allows only a limited number of certificate enrollments. `get_limits()` shows how many are still allowed. |
 | inny | 25007 | `KSeFApiError` | You hold the maximum number of KSeF certificates. Revoke one you no longer use with `revoke()`, and check `get_limits()` for the limit. |
+| inny | 25012 | `KSeFApiError` | Request enrollment data only for a context you hold permissions in, or call `get_enrollment_data()` without `context_identifier`. |
+| inny | 25013 | `KSeFApiError` | The CSR restricts the certificate to a context you hold no permissions in. Build the CSR from `get_enrollment_data(context_identifier=...)` for an authorized context. |
+| inny | 25016 | `KSeFApiError` | Put the `organizational_unit_name` returned by `get_enrollment_data()` in the CSR as its single `OU` attribute, for example `nip-5265877635`. |
 | inny | 21409 | `KSeFNotFoundError` | Check the token reference number and authenticate in the context that owns the token. |
 | inny | 26001 | `KSeFApiError` | A token can only get permissions the authenticated identity holds. Request fewer permissions in `generate()`. |
 | inny | 26002 | `KSeFApiError` | KSeF tokens cannot be generated in this context type. Authenticate in a supported context before calling `generate()`. |
 | inny | 26004 | `KSeFApiError` | Check the token status through the revision 2 endpoint before retrying. |
 | inny | 26005 | `KSeFApiError` | Authenticate with an accepted XAdES signature or the National Node before approving the token. |
-| inny | 26006 | `KSeFApiError` | Check the token limit with `get_context_limits()` and revoke an unused token before generating another. |
+| inny | 26006 | `KSeFApiError` | Check the token quota with `tokens.get_limits()` and revoke an unused token before generating another. |
+| inny | 27001 | `KSeFApiError` | The internal identifier already exists. Find it with `internal_ids.list()` or rename it with `internal_ids.update()`. |
+| inny | 27002 | `KSeFApiError` | The NIP part of the internal identifier must be the NIP of the authenticated context. |
+| inny | 27003 | `KSeFNotFoundError` | Check the identifier with `internal_ids.list()`, or create it first with `internal_ids.create()`. |
 | inny | 30001 | `KSeFApiError` | The subject or person already exists on KSeF TEST. Reuse it, or remove it first with `delete_subject()` or `delete_person()`. |
 | 401 | inny | `KSeFAuthError` | KSeF rejected the credentials or the access token. Authenticate again with `client.authentication.with_token()` or `client.authentication.with_xades()`, and check that the token or certificate is valid for this context. |
 | 403 | inny | `KSeFPermissionDeniedError` | The authenticated identity is not allowed to do this in the current context. Check the reason in `details`, and grant the missing permission with the permissions client, for example `grant_person()`. |
@@ -345,7 +351,7 @@ Odrzucony duplikat (`440`) dostaje własną wskazówkę w `KSeFInvoiceRejectedEr
 `ksef_code` to liczba wysłana przez KSeF. SDK nigdy nie gubi nieznanego kodu.
 Kody `21165` i `21178` zgłaszają `KSeFNotReadyError`. Kody `21301`, `21304`
 i `21308` zgłaszają `KSeFAuthError` także przy HTTP 400. Kody `21164`, `21173`,
-`21175`, `25005`, `25008` i `71001` zgłaszają `KSeFNotFoundError`, a `21184`
+`21175`, `25005`, `25008`, `27003` i `71001` zgłaszają `KSeFNotFoundError`, a `21184`
 zgłasza `KSeFServerError`. HTTP 403 zawsze zgłasza
 `KSeFPermissionDeniedError`. W pozostałych przypadkach pierwszeństwo mają
 zmapowane kody KSeF, a następnie status HTTP: 401 oznacza błąd uwierzytelnienia,
@@ -409,11 +415,19 @@ dla faktury, którą odrzucił (na przykład duplikatu, status 440). Najpierw wy
 | `25009` | `CERTIFICATE_NOT_REVOCABLE` | Nie można odwołać wskazanego certyfikatu, ponieważ jest już odwołany, zablokowany lub nieważny. |
 | `25010` | `INVALID_KEY` | Nieprawidłowy typ lub długość klucza. |
 | `25011` | `INVALID_CSR_SIGNATURE_ALGORITHM` | Nieprawidłowy algorytm podpisu CSR. |
+| `25012` | `CSR_DATA_CONTEXT_NOT_ALLOWED` | Nie można pobrać danych do CSR dla nieuprawnionego kontekstu. |
+| `25013` | `ENROLLMENT_CONTEXT_NOT_ALLOWED` | Nie można złożyć wniosku certyfikacyjnego dla nieuprawnionego kontekstu. |
+| `25014` | `CERTIFICATE_TYPE_NOT_ALLOWED` | Nie można wnioskować o wskazany typ certyfikatu. |
+| `25015` | `ENROLLMENT_CONTEXT_TYPE_NOT_ALLOWED` | Nie można złożyć wniosku certyfikacyjnego dla podanego typu kontekstu. |
+| `25016` | `INVALID_CSR_CONTEXT_IDENTIFIER` | Nieprawidłowy format identyfikatora kontekstu w CSR. |
 | `26001` | `TOKEN_PERMISSIONS_NOT_HELD` | Nie można nadać tokenowi uprawnień, których nie posiadasz. |
 | `26002` | `TOKEN_CONTEXT_NOT_ALLOWED` | Nie można wygenerować tokena dla obecnego typu kontekstu. |
 | `26004` | `TOKEN_STATUS_CONFLICT` | Status tokena nie pozwala na wykonanie operacji. |
 | `26005` | `TOKEN_APPROVAL_AUTH_METHOD_NOT_ALLOWED` | Użyta metoda uwierzytelnienia nie pozwala na zatwierdzenie tokena. |
 | `26006` | `TOKEN_CONTEXT_LIMIT_REACHED` | Osiągnięto limit tokenów w kontekście. |
+| `27001` | `INTERNAL_ID_ALREADY_EXISTS` | Identyfikator wewnętrzny już istnieje. |
+| `27002` | `INTERNAL_ID_NIP_MISMATCH` | NIP z identyfikatora wewnętrznego nie zgadza się z NIP-em kontekstu. |
+| `27003` | `INTERNAL_ID_NOT_FOUND` | Nie znaleziono identyfikatora wewnętrznego. |
 | `30001` | `OBJECT_ALREADY_EXISTS` | Podmiot lub uprawnienie już istnieje. |
 | `71001` | `COLLECTIVE_INVOICE_NOT_FOUND` | Faktura o podanym identyfikatorze nie istnieje. |
 | `71002` | `COLLECTIVE_IDENTIFIER_LIMIT_REACHED` | Faktura jest już przypisana do maksymalnej liczby identyfikatorów zbiorczych. |

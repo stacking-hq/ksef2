@@ -17,6 +17,7 @@ from ksef2._domain.models.testdata import (
 )
 from ksef2._domain.models.tokens import (
     GenerateTokenResponse,
+    TokenQuota,
     TokenStatusResponse,
 )
 
@@ -87,6 +88,18 @@ def test_generate_token(token_context):
     assert isinstance(generated.response, GenerateTokenResponse)
     assert generated.reference_number
     assert generated.token
+
+
+@pytest.mark.integration
+def test_token_limits(token_context):
+    """The context reports a token quota with room left after one generation."""
+    _client, auth, _generated = token_context
+
+    quota = auth.tokens.get_limits()
+
+    assert isinstance(quota, TokenQuota)
+    assert quota.limit > 0
+    assert 0 <= quota.remaining < quota.limit
 
 
 @pytest.mark.integration
