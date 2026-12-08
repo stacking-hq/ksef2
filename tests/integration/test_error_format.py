@@ -202,7 +202,11 @@ def test_documented_codes_map_to_exception_code(
 
 @pytest.mark.integration
 def test_a_missing_token_401_is_read_as_problem_details() -> None:
-    """KSeF labels its 401 Problem Details ``application/json``; the SDK still reads it."""
+    """The SDK reads a 401 Problem Details body whichever media type KSeF labels it with.
+
+    KSeF TEST used to send it as ``application/json``; since December 2026 it
+    sends ``application/problem+json``.
+    """
     seen = _Seen()
     http_client = httpx.Client(
         base_url=Environment.TEST.base_url, event_hooks={"response": [seen.record]}
@@ -215,7 +219,7 @@ def test_a_missing_token_401_is_read_as_problem_details() -> None:
     http_client.close()
 
     error = exc_info.value
-    assert seen.errors == [(401, JSON)]
+    assert seen.errors in ([(401, JSON)], [(401, PROBLEM_JSON)])
     assert isinstance(error.response, spec.UnauthorizedProblemDetails)
     assert error.trace_id
     assert error.hint is not None

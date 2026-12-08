@@ -109,6 +109,16 @@ class TestInternalIdsClient:
         assert first.params["pageSize"] == "50"
         assert second.headers == {"x-continuation-token": "next-page"}
 
+    def test_list_accepts_a_response_without_continuation_token(
+        self, fake_transport: FakeTransport
+    ) -> None:
+        fake_transport.enqueue({"internalIds": []})
+
+        result = list(InternalIdsClient(fake_transport).list())
+
+        assert result == []
+        assert len(fake_transport.calls) == 1
+
     def test_list_rejects_page_size_outside_api_range(self) -> None:
         with pytest.raises(KSeFValidationError):
             _ = InternalIdParams(page_size=200)
