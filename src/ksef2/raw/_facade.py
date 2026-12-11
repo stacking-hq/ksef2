@@ -8,6 +8,7 @@ from ksef2._core import exceptions
 from ksef2._core.protocols import Middleware
 from ksef2._endpoints.auth import AuthEndpoints
 from ksef2._endpoints.certificates import CertificatesEndpoints
+from ksef2._endpoints.internal_ids import InternalIdsEndpoints
 from ksef2._endpoints.collective_identifiers import CollectiveIdentifiersEndpoints
 from ksef2._endpoints.encryption import EncryptionEndpoints
 from ksef2._endpoints.invoices import InvoicesEndpoints
@@ -203,6 +204,15 @@ class RawAuthenticatedClient:
             Raw collective invoice identifier endpoints.
         """
         return CollectiveIdentifiersEndpoints(self._authed_transport)
+
+    @cached_property
+    def internal_ids(self) -> InternalIdsEndpoints:
+        """Return raw internal identifier endpoints.
+
+        Returns:
+            Raw internal identifier endpoints.
+        """
+        return InternalIdsEndpoints(self._authed_transport)
 
     @cached_property
     def peppol(self) -> PeppolEndpoints:

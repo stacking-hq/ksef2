@@ -21,9 +21,10 @@ Ta część jest dla sytuacji, w których znasz już ogólny układ SDK i chcesz
 
 ## Administracja
 
-- [Zarządzanie tokenami](manage-tokens.md): generowanie, lista, sprawdzenie i unieważnienie tokenów KSeF dla automatyzacji.
+- [Zarządzanie tokenami](manage-tokens.md): generowanie, lista, sprawdzenie i unieważnienie tokenów KSeF oraz sprawdzenie limitu tokenów.
 - [Konfiguracja uprawnień](configure-permissions.md): nadawanie, wyszukiwanie, odbieranie i śledzenie uprawnień KSeF.
 - [Zarządzanie certyfikatami](manage-certificates.md): limity, rejestracja, pobranie wydanego certyfikatu i unieważnienie.
+- [Zarządzanie identyfikatorami wewnętrznymi](manage-internal-ids.md): tworzenie, lista i zmiana nazw identyfikatorów wewnętrznych kontekstu NIP.
 - [Zarządzanie limitami](manage-limits.md): odczyt i nadpisanie limitów kontekstu logowania, podmiotu oraz liczby żądań API.
 
 ## Narzędzia pomocnicze

@@ -307,6 +307,13 @@
                 "path": "how-to-guides/manage-certificates.md"
               },
               {
+                "label": "Manage internal identifiers",
+                "translations": {
+                  "pl": "Zarządzanie identyfikatorami wewnętrznymi"
+                },
+                "path": "how-to-guides/manage-internal-ids.md"
+              },
+              {
                 "label": "Manage limits",
                 "translations": {
                   "pl": "Zarządzanie limitami"

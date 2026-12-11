@@ -96,6 +96,13 @@ def test_missing_token_is_classified_as_not_found() -> None:
     assert error.exception_code is ExceptionCode.TOKEN_NOT_FOUND
 
 
+def test_missing_internal_id_is_classified_as_not_found() -> None:
+    error = _raise(400, 27003)
+
+    assert isinstance(error, exceptions.KSeFNotFoundError)
+    assert error.exception_code is ExceptionCode.INTERNAL_ID_NOT_FOUND
+
+
 class TestCodeHints:
     @pytest.mark.parametrize(
         "code",

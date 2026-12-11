@@ -31,6 +31,43 @@ subject = auth.certificates.get_enrollment_data()
 
 Tych danych użyj, gdy składasz CSR we własnych narzędziach certyfikatowych.
 
+### Ogranicz certyfikat do jednego kontekstu
+
+Certyfikat można ograniczyć do jednego kontekstu: NIP, identyfikatora wewnętrznego albo dostawcy usług Peppol. Pobierz dane rejestracji dla tego kontekstu, a zwrócone `organizational_unit_name` umieść w CSR jako jedyny atrybut `OU`.
+
+```python
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+
+from ksef2.models import CertificateContextIdentifier
+
+subject = auth.certificates.get_enrollment_data(
+    context_identifier=CertificateContextIdentifier(
+        type="internal_id", value="5265877635-12345"
+    ),
+)
+
+# CertificateEnrollmentData
+# {
+#   "common_name": "Example subject",
+#   "iso_country_code": "PL",
+#   "organizational_unit_name": "internalid-5265877635-12345"
+# }
+
+name = x509.Name(
+    [
+        x509.NameAttribute(NameOID.COMMON_NAME, subject.common_name),
+        x509.NameAttribute(NameOID.COUNTRY_NAME, subject.iso_country_code),
+        x509.NameAttribute(
+            NameOID.ORGANIZATIONAL_UNIT_NAME, subject.organizational_unit_name
+        ),
+        # Dodaj pozostałe atrybuty podmiotu zwrócone przez KSeF.
+    ]
+)
+```
+
+Certyfikat możesz ograniczyć tylko do kontekstu, w którym masz uprawnienia. Ograniczenie do identyfikatora wewnętrznego wymaga sesji uwierzytelnionej NIP-em podmiotu, do którego należy ten identyfikator. Certyfikatu typu `offline` nie można ograniczyć do dostawcy usług Peppol. Certyfikat bez atrybutu `OU` nie ma ograniczenia kontekstu.
+
 ## Zarejestruj certyfikat
 
 Wyślij CSR i zapisz zwrócony numer referencyjny rejestracji.
@@ -107,6 +144,16 @@ status = enrollment.wait(timeout=60.0, poll_interval=2.0)
 ```python
 for certificate in auth.certificates.list(status="active"):
     print(certificate.serial_number, certificate.name, certificate.valid_to)
+```
+
+Każdy `CertificateInfo` podaje `context_identifier` albo `None` dla certyfikatu bez ograniczenia. Certyfikaty ograniczone do kontekstu wyszukasz parametrem `context_identifier`; KSeF dopasowuje wartość po prefiksie:
+
+```python
+from ksef2.models import CertificateContextIdentifier
+
+restricted = auth.certificates.list(
+    context_identifier=CertificateContextIdentifier(type="nip", value="5265877635"),
+)
 ```
 
 ### Pobierz

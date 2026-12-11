@@ -33,6 +33,14 @@ class TestAsyncTokensClient:
     def test_initialization(self, async_fake_transport: AsyncFakeTransport):
         assert AsyncTokensClient(async_fake_transport) is not None
 
+    def test_get_limits(self, async_fake_transport: AsyncFakeTransport):
+        async_fake_transport.enqueue({"remaining": 0, "limit": 10})
+
+        result = asyncio.run(AsyncTokensClient(async_fake_transport).get_limits())
+
+        assert result == tokens.TokenQuota(limit=10, remaining=0)
+        assert str(async_fake_transport.calls[0].path) == TokenRoutes.LIMITS
+
     def test_generate(
         self,
         async_fake_transport: AsyncFakeTransport,

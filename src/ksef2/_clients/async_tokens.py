@@ -25,6 +25,7 @@ from ksef2._domain.models.tokens import (
     TokenInfo,
     TokenPermission,
     TokenPermissionEnum,
+    TokenQuota,
     TokenStatusResponse,
 )
 from ksef2._endpoints.async_tokens import AsyncTokenEndpoints
@@ -452,6 +453,17 @@ class AsyncTokensClient:
             The token's current lifecycle status.
         """
         return self.get_status(reference_number=reference_number)
+
+    async def get_limits(self) -> TokenQuota:
+        """Fetch the token quota of the authenticated context.
+
+        Tokens in the ``active``, ``not_yet_active``, ``pending`` and
+        ``awaiting_approval`` statuses count against the limit.
+
+        Returns:
+            The context's token limit and how many tokens can still be generated.
+        """
+        return from_spec(await self._endpoints.get_limits())
 
     async def approve(self, *, reference_number: str) -> None:
         """Approve a token awaiting approval.
