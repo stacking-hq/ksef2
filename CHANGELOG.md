@@ -1,21 +1,7 @@
-## Unreleased
+## v1.4.0 (2026-12-11)
 
-- Use revision 2 for high-level authentication status, authentication session
-  listing, and token generation, listing, and status. The raw revision 1
-  methods remain available.
-- Accept token validity dates and expose approval, activation, expiry, and
-  failure information. Token handles wait until KSeF reports the token active.
+### Added
 
-- Support the KSeF API 2.10 authentication and token revision 2 endpoints in
-  the sync and async raw clients. Use `generate_token_rev2()` to set the
-  validity window and `token_status_rev2()` to check whether approval is needed.
-- Add token approval, TEST approval expiry, context token limits, and the EU
-  entity permission `collective_identifier_manage`.
-
-- Update the bundled OpenAPI specification to KSeF API 2.11.0. The raw
-  `spec.InternalId` model now describes an internal identifier record (`id`,
-  `name`, `dateCreated`) instead of a constrained string, following the
-  specification.
 - Add `auth.internal_ids` to create, list and rename the internal identifiers
   of a NIP context, and the raw `auth.raw.internal_ids` endpoints.
 - Add `auth.tokens.get_limits()`, which returns the context's token quota as
@@ -24,31 +10,27 @@
   `context_identifier` and returns the `OU` value as `organizational_unit_name`,
   `certificates.list()` filters by `context_identifier`, and `CertificateInfo`
   reports the context a certificate is restricted to.
+- Accept token validity dates and expose approval, activation, expiry, and
+  failure information. Token handles wait until KSeF reports the token active.
+- Support the authentication and token revision 2 endpoints in the sync and
+  async raw clients. Use `generate_token_rev2()` to set the validity window and
+  `token_status_rev2()` to check whether approval is needed.
+- Add token approval, TEST approval expiry, context token limits, and the EU
+  entity permission `collective_identifier_manage`.
 - Map KSeF codes `25012`–`25016` and `27001`–`27003`. Code `27003` raises
   `KSeFNotFoundError`.
-- Accept a generated revision 2 token that does not match the format KSeF 2.11
-  documents, so the one-time token is not lost to a client-side check.
-
-## v1.4.0 (2026-11-14)
-
-### Fixed
-
-- Raise SDK encryption errors for non-RSA certificates in all interpreter modes.
-- Raise SDK export failures from legacy sync and async export waits, and reject
-  completed export responses that omit the package.
-- Remove the domain-to-core import cycle by sharing input errors independently
-  of domain models, preserving existing exception imports and class identity.
-- Record the published 1.3.0 compatibility baseline.
-
-### Added
-
 - Export `InvoiceRow` and `InvoiceOrderLine` from `ksef2.fa3` for direct
   construction and validated reconstruction.
 
 ### Changed
 
-- Update the bundled OpenAPI specification to KSeF API 2.9.0 and regenerate the
-  models from the 2026-11-05 API build.
+- Update the bundled OpenAPI specification to KSeF API 2.11.0. The raw
+  `spec.InternalId` model now describes an internal identifier record (`id`,
+  `name`, `dateCreated`) instead of a constrained string, following the
+  specification.
+- Use revision 2 for high-level authentication status, authentication session
+  listing, and token generation, listing, and status. The raw revision 1
+  methods remain available.
 - **Behavior change:** `InvoiceRow` and `InvoiceOrderLine` are now frozen and
   reject unknown constructor fields. Assigning or deleting a field raises
   Pydantic `ValidationError`; unknown constructor fields raise
@@ -56,6 +38,17 @@
   amounts. English and Polish migration examples cover reconstruction.
   Pydantic's unchecked `model_copy(update=...)` and `model_construct()` remain
   intended only for trusted data.
+
+### Fixed
+
+- Accept a generated revision 2 token that does not match the format KSeF 2.11
+  documents, so the one-time token is not lost to a client-side check.
+- Raise SDK encryption errors for non-RSA certificates in all interpreter modes.
+- Raise SDK export failures from legacy sync and async export waits, and reject
+  completed export responses that omit the package.
+- Remove the domain-to-core import cycle by sharing input errors independently
+  of domain models, preserving existing exception imports and class identity.
+- Record the published 1.3.0 compatibility baseline.
 
 ## v1.3.0 (2026-10-30)
 
