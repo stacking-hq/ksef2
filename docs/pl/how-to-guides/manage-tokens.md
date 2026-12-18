@@ -52,6 +52,11 @@ Aby zaplanować okres ważności, podaj w `generate()` daty `valid_from` i
 gdy KSeF zwróci `active`. Metoda `get_status()` i wyniki listowania udostępniają
 `valid_from`, `valid_to` oraz ewentualne informacje o błędzie w polu `failure`.
 
+KSeF liczy okres ważności w pełnych dniach. Data `valid_from` może przypadać
+najpóźniej na koniec 60. dnia od dnia rozpoczęcia generowania tokena, a
+`valid_to` najpóźniej na koniec 365. dnia od dnia `valid_from`. Bez `valid_to`
+token jest ważny do końca 90. dnia od dnia `valid_from`.
+
 ### Wznów obiekt po restarcie
 
 `token.resume_state()` zwraca `GeneratedTokenResumeState`: numer referencyjny tokena i nic więcej. Zapisz go przez `to_json()` i przekaż do `auth.tokens.generation()`, gdy proces roboczy kolejki albo proces po restarcie przejmuje zadanie ponownie.

@@ -281,7 +281,11 @@ class AsyncTokensClient:
             permissions: Permissions to include in the generated token.
             description: Human-readable label shown in KSeF token listings.
             valid_from: Optional timezone-aware start of the validity period.
-            valid_to: Optional timezone-aware end of the validity period.
+                May fall at most until the end of the 60th day after generation
+                is initiated; defaults to the moment of initiation.
+            valid_to: Optional timezone-aware end of the validity period. May
+                fall at most until the end of the 365th day after ``valid_from``;
+                defaults to the end of the 90th day after ``valid_from``.
 
         Returns:
             A handle whose ``token`` is the one-time secret KSeF returns only once;
