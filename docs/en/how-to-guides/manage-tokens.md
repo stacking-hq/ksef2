@@ -70,6 +70,11 @@ schedule a validity period. A token with status `not_yet_active` becomes usable
 when KSeF reports `active`. `get_status()` and list items expose `valid_from`,
 `valid_to`, and any `failure`.
 
+KSeF counts validity in whole days. `valid_from` may fall at most until the end
+of the 60th day after you start generating the token, and `valid_to` at most
+until the end of the 365th day after `valid_from`. Without `valid_to`, the token
+stays valid until the end of the 90th day after `valid_from`.
+
 ### Resume the handle after a restart
 
 `token.resume_state()` returns a `GeneratedTokenResumeState`: the token's

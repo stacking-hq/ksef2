@@ -1,3 +1,14 @@
+## Unreleased
+
+### Changed
+
+- Refresh the bundled OpenAPI specification for KSeF API 2.11.0 (build
+  20261218.1). Token validity now runs to the end of the day: `valid_from` may
+  fall at most until the end of the 60th day after generation starts, and
+  `valid_to` until the end of the 365th day after `valid_from`; the default is
+  the end of the 90th day after `valid_from`. The `generate()` docstrings and
+  the token guides describe this.
+
 ## v1.4.0 (2026-12-11)
 
 ### Added
