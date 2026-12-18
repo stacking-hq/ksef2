@@ -3499,11 +3499,11 @@ class GenerateTokenRequestRev2(BaseModel):
     """
     validFrom: AwareDatetime | None = None
     """
-    Data rozpoczęcia okresu ważności tokena. Może przypadać najpóźniej 60 dni po zainicjowaniu generowania tokena. Jeśli nie zostanie podana, przyjmuje wartość odpowiadającą momentowi inicjacji.
+    Data rozpoczęcia okresu ważności tokena. Może przypadać najpóźniej na koniec 60. dnia od dnia zainicjowania generowania tokena. Jeśli nie zostanie podana, przyjmuje wartość odpowiadającą momentowi inicjacji.
     """
     validTo: AwareDatetime | None = None
     """
-    Data wygaśnięcia tokena. Może przypadać najpóźniej 365 dni po `validFrom`. Jeśli nie zostanie podana, okres ważności wynosi 90 dni od `validFrom`.
+    Data wygaśnięcia tokena. Może przypadać najpóźniej na koniec 365. dnia od dnia `validFrom`. Jeśli nie zostanie podana, token jest ważny do końca 90. dnia od dnia `validFrom`.
     """
 
 
