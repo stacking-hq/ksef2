@@ -12,6 +12,7 @@ type IdentifierType = Literal["nip", "pesel", "fingerprint"]
 type RevocationReason = Literal["unspecified", "superseded", "key_compromise"]
 type CertificateTypeValue = Literal["authentication", "offline"]
 type CertificateStatusValue = Literal["active", "blocked", "revoked", "expired"]
+type CertificateContextIdentifierType = Literal["nip", "internal_id", "peppol_id"]
 type CertificateSerialNumber = Annotated[
     str, Field(max_length=16, min_length=16, pattern="^[0-9A-F]{16}$")
 ]
@@ -59,6 +60,14 @@ class IdentifierTypeEnum(StrEnum):
     FINGERPRINT = "fingerprint"
 
 
+class CertificateContextIdentifierTypeEnum(StrEnum):
+    """Runtime enum for the context identifier types a certificate can be restricted to."""
+
+    NIP = "nip"
+    INTERNAL_ID = "internal_id"
+    PEPPOL_ID = "peppol_id"
+
+
 class RevocationReasonEnum(StrEnum):
     """Runtime enum for certificate revocation reasons."""
 
@@ -74,6 +83,19 @@ class SubjectIdentifier(KSeFBaseModel):
     """Kind of identifier in ``value`` (``nip``, ``pesel`` or ``fingerprint``)."""
     value: str
     """Identifier of the certificate subject."""
+
+
+class CertificateContextIdentifier(KSeFBaseModel):
+    """Context a certificate is restricted to.
+
+    KSeF restricts a certificate when its CSR carries the ``organizationalUnitName``
+    (``OU``) attribute ``{prefix}-{identifier}``, for example ``nip-5265877635``.
+    """
+
+    type: CertificateContextIdentifierType
+    """Kind of identifier in ``value`` (``nip``, ``internal_id`` or ``peppol_id``)."""
+    value: str
+    """Context identifier value."""
 
 
 class Certificate(KSeFBaseModel):
@@ -123,6 +145,8 @@ class CertificateInfo(KSeFBaseModel):
     # issued for
     subject_identifier: SubjectIdentifier
     """Identifier of the subject the certificate was issued for."""
+    context_identifier: CertificateContextIdentifier | None = None
+    """Context the certificate is restricted to; ``None`` when it is unrestricted."""
 
     # date
     valid_from: datetime
@@ -163,6 +187,9 @@ class CertificateEnrollmentData(KSeFBaseModel):
     """Organization name of the subject, for certificates issued to an entity."""
     organization_identifier: str | None = None
     """Organization identifier of the subject, such as ``VATPL-<NIP>``."""
+    organizational_unit_name: str | None = None
+    """``OU`` value that restricts the certificate to the requested context, such as
+    ``nip-5265877635``; ``None`` when no context was requested."""
 
     @property
     def country_name(self) -> str:
@@ -290,6 +317,8 @@ class QueryCertificatesRequest(KSeFBaseModel):
     """Match this lifecycle status."""
     expires_after: datetime | str | None = None
     """Match certificates that expire after this datetime or ISO 8601 string."""
+    context_identifier: CertificateContextIdentifier | None = None
+    """Match certificates restricted to this context; the value matches as a prefix."""
 
 
 QueryCertificatesResponse = CertificatesInfoList

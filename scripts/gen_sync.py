@@ -44,6 +44,10 @@ GENERATED_PAIRS: tuple[GeneratedPair, ...] = (
         Path("src/ksef2/_endpoints/collective_identifiers.py"),
     ),
     GeneratedPair(
+        Path("src/ksef2/_endpoints/async_internal_ids.py"),
+        Path("src/ksef2/_endpoints/internal_ids.py"),
+    ),
+    GeneratedPair(
         Path("src/ksef2/_endpoints/async_encryption.py"),
         Path("src/ksef2/_endpoints/encryption.py"),
     ),
@@ -153,6 +157,10 @@ GENERATED_PAIRS: tuple[GeneratedPair, ...] = (
     GeneratedPair(
         Path("src/ksef2/_clients/async_collective_identifiers.py"),
         Path("src/ksef2/_clients/collective_identifiers.py"),
+    ),
+    GeneratedPair(
+        Path("src/ksef2/_clients/async_internal_ids.py"),
+        Path("src/ksef2/_clients/internal_ids.py"),
     ),
     GeneratedPair(
         Path("src/ksef2/_clients/async_encryption.py"),

@@ -23,9 +23,10 @@ guides separate the decisions you usually make in production code.
 
 ## Administration
 
-- [Manage tokens](manage-tokens.md): Generate, list, inspect, and revoke KSeF tokens for automation.
+- [Manage tokens](manage-tokens.md): Generate, list, inspect, and revoke KSeF tokens, and check the token quota.
 - [Manage permissions](configure-permissions.md): Grant, query, revoke, and monitor KSeF permissions.
 - [Manage certificates](manage-certificates.md): Check limits, enroll certificates, retrieve issued material, and revoke certificates.
+- [Manage internal identifiers](manage-internal-ids.md): Create, list, and rename internal identifiers of a NIP context.
 - [Manage limits](manage-limits.md): Read and override context, subject, and API rate limits.
 
 ## Utilities

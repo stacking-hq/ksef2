@@ -3,10 +3,17 @@
 
 from typing import Unpack, final
 
+from pydantic import TypeAdapter
+
 from ksef2._core import routes
-from ksef2._domain.types import OffsetPaginationQueryParams
+from ksef2._domain.types import (
+    CertificateEnrollmentDataQueryParams,
+    OffsetPaginationQueryParams,
+)
 from ksef2._endpoints.base import BaseEndpoints
 from ksef2._infra.schema.api import spec
+
+_ENROLLMENT_DATA_PARAMS = TypeAdapter(CertificateEnrollmentDataQueryParams)
 
 
 @final
@@ -26,8 +33,14 @@ class CertificatesEndpoints(BaseEndpoints):
             spec.CertificateLimitsResponse,
         )
 
-    def get_enrollment_data(self) -> spec.CertificateEnrollmentDataResponse:
+    def get_enrollment_data(
+        self, **params: Unpack[CertificateEnrollmentDataQueryParams]
+    ) -> spec.CertificateEnrollmentDataResponse:
         """Fetch subject data needed to prepare a certificate request.
+
+        Args:
+            **params: Optional context the certificate should be restricted to
+                (``CertificateEnrollmentDataQueryParams``); pass both keys together.
 
         Returns:
             The parsed KSeF response (``spec.CertificateEnrollmentDataResponse``).
@@ -35,6 +48,7 @@ class CertificatesEndpoints(BaseEndpoints):
         return self._parse(
             self._transport.get(
                 path=routes.CertificateRoutes.ENROLLMENT_DATA,
+                params=self.build_params(params, _ENROLLMENT_DATA_PARAMS),
             ),
             spec.CertificateEnrollmentDataResponse,
         )

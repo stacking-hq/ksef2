@@ -8,6 +8,7 @@ from ksef2._core import exceptions
 from ksef2._core.async_protocols import AsyncMiddleware
 from ksef2._endpoints.async_auth import AsyncAuthEndpoints
 from ksef2._endpoints.async_certificates import AsyncCertificatesEndpoints
+from ksef2._endpoints.async_internal_ids import AsyncInternalIdsEndpoints
 from ksef2._endpoints.async_collective_identifiers import (
     AsyncCollectiveIdentifiersEndpoints,
 )
@@ -205,6 +206,15 @@ class AsyncRawAuthenticatedClient:
             Raw collective invoice identifier endpoints.
         """
         return AsyncCollectiveIdentifiersEndpoints(self._authed_transport)
+
+    @cached_property
+    def internal_ids(self) -> AsyncInternalIdsEndpoints:
+        """Return raw internal identifier endpoints.
+
+        Returns:
+            Raw internal identifier endpoints.
+        """
+        return AsyncInternalIdsEndpoints(self._authed_transport)
 
     @cached_property
     def peppol(self) -> AsyncPeppolEndpoints:

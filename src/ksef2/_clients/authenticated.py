@@ -14,6 +14,7 @@ from ksef2._clients.collective_identifiers import (
     CollectiveIdentifiersClient,
 )
 from ksef2._clients.encryption import EncryptionClient
+from ksef2._clients.internal_ids import InternalIdsClient
 from ksef2._clients.invoice_sessions import InvoiceSessionsClient
 from ksef2._clients.invoices import InvoicesClient
 from ksef2._clients.limits import LimitsClient
@@ -695,6 +696,15 @@ class AuthenticatedClient:
             The collective invoice identifier branch.
         """
         return CollectiveIdentifiersClient(self._authed_transport)
+
+    @cached_property
+    def internal_ids(self) -> InternalIdsClient:
+        """Return the internal identifier branch of the NIP context.
+
+        Returns:
+            The internal identifier branch.
+        """
+        return InternalIdsClient(self._authed_transport)
 
     @cached_property
     def tokens(self) -> TokensClient:

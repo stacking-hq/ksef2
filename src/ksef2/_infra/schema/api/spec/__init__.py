@@ -23,6 +23,8 @@ from ..supp.invoices import (
 from ..supp.auth import InitTokenAuthenticationRequest
 from ..supp.encryption import PublicKeyCertificate
 from ..supp.certificates import EnrollCertificateRequest
+from ..supp.internal_ids import QueryInternalIdsResponse
+from ..supp.token_generation import GenerateTokenResponseRev2
 from ..supp.permissions import (
     PersonPermissionsAuthorIdentifier,
     PersonPermissionsAuthorizedIdentifier,
@@ -51,6 +53,8 @@ __all__ = [
     "InitTokenAuthenticationRequest",
     "PublicKeyCertificate",
     "EnrollCertificateRequest",
+    "GenerateTokenResponseRev2",
+    "QueryInternalIdsResponse",
     "SessionInvoiceStatusResponse",
     "SessionInvoicesResponse",
     "QueryInvoicesMetadataRequest",

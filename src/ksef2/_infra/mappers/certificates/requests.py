@@ -17,6 +17,7 @@ from ksef2._domain.models.certificates import (
     CertificateStatusEnum,
     RevocationReasonEnum,
     IdentifierTypeEnum,
+    CertificateContextIdentifierType,
 )
 from ksef2._infra.mappers.helpers import get_matching_enum
 from ksef2._infra.schema.api import spec
@@ -81,6 +82,28 @@ def to_spec(request: BaseModel | Enum | str) -> object:
             raise NotImplementedError(f"No mapper for string value: {request!r}")
         return _to_spec(enum_cls(request))
     return _to_spec(request)
+
+
+def context_identifier_type_to_spec(
+    value: CertificateContextIdentifierType,
+) -> spec.CertificateContextIdentifierType:
+    """Convert a certificate context identifier type into its schema enum.
+
+    Args:
+        value: Domain context identifier type.
+
+    Returns:
+        The matching generated enum member.
+    """
+    match value:
+        case "nip":
+            return spec.CertificateContextIdentifierType.Nip
+        case "internal_id":
+            return spec.CertificateContextIdentifierType.InternalId
+        case "peppol_id":
+            return spec.CertificateContextIdentifierType.PeppolId
+        case _ as unreachable:  # pyright: ignore[reportUnnecessaryComparison]
+            assert_never(unreachable)
 
 
 @singledispatch
@@ -174,5 +197,13 @@ def _(
         status=to_spec(request.status) if request.status else None,
         expiresAfter=helpers.to_aware_datetime(request.expires_after)
         if request.expires_after
+        else None,
+        contextIdentifierType=context_identifier_type_to_spec(
+            request.context_identifier.type
+        )
+        if request.context_identifier
+        else None,
+        contextIdentifierValue=request.context_identifier.value
+        if request.context_identifier
         else None,
     )

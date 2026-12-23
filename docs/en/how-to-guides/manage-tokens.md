@@ -55,6 +55,26 @@ A timeout or transport error from `wait()` does not discard the credential you
 already stored. Resume the status check later with
 `auth.tokens.get_status(reference_number=...)`.
 
+### Approve a pending token
+
+If `get_status()` returns `awaiting_approval`, approve the token from an eligible
+session authenticated with an accepted XAdES signature or the National Node.
+
+```python
+approval_auth.tokens.approve(reference_number=token.reference_number)
+status = token.wait(timeout=60.0)
+```
+
+Set timezone-aware `valid_from` and `valid_to` when calling `generate()` to
+schedule a validity period. A token with status `not_yet_active` becomes usable
+when KSeF reports `active`. `get_status()` and list items expose `valid_from`,
+`valid_to`, and any `failure`.
+
+KSeF counts validity in whole days. `valid_from` may fall at most until the end
+of the 60th day after you start generating the token, and `valid_to` at most
+until the end of the 365th day after `valid_from`. Without `valid_to`, the token
+stays valid until the end of the 90th day after `valid_from`.
+
 ### Resume the handle after a restart
 
 `token.resume_state()` returns a `GeneratedTokenResumeState`: the token's
@@ -130,6 +150,23 @@ continuation state for the collection, not your filters. `.pages()` and plain
 iteration follow the same cursor chain, and `next_cursor` is `None` only after
 the last page. An empty page on its own does not end the walk. In async code the
 same read is `second = await auth.tokens.list().page(cursor)`.
+
+## Check the token quota
+
+Each context can hold a limited number of tokens. Tokens in the `active`,
+`not_yet_active`, `pending` and `awaiting_approval` statuses count against it.
+
+```python
+quota = auth.tokens.get_limits()
+
+# TokenQuota
+# {
+#   "limit": 10,
+#   "remaining": 7
+# }
+```
+
+When `remaining` is `0`, revoke an unused token before generating another.
 
 ## Inspect or revoke one token
 

@@ -17,7 +17,7 @@ from ksef2._domain.models.testdata import (
 )
 from ksef2._domain.models.tokens import (
     GenerateTokenResponse,
-    TokenAuthorIdentifier,
+    TokenQuota,
     TokenStatusResponse,
 )
 
@@ -88,6 +88,18 @@ def test_generate_token(token_context):
     assert isinstance(generated.response, GenerateTokenResponse)
     assert generated.reference_number
     assert generated.token
+
+
+@pytest.mark.integration
+def test_token_limits(token_context):
+    """The context reports a token quota with room left after one generation."""
+    _client, auth, _generated = token_context
+
+    quota = auth.tokens.get_limits()
+
+    assert isinstance(quota, TokenQuota)
+    assert quota.limit > 0
+    assert 0 <= quota.remaining < quota.limit
 
 
 @pytest.mark.integration
@@ -173,18 +185,16 @@ def test_list_tokens_with_author_filter(token_context):
     if not all_tokens:
         pytest.skip("No tokens available to test author filter")
 
-    # Use the first token'request author for filtering
     first_author = all_tokens[0].author_identifier
 
-    author_filter = TokenAuthorIdentifier(
-        type=first_author.type,
-        value=first_author.value,
-    )
+    author_type = first_author.type
+    if author_type == "other":
+        pytest.skip("KSeF does not accept unknown author types in token filters")
 
     tokens = auth.tokens.list(
         params=TokenListParams(
-            author_identifier=author_filter.value,
-            author_identifier_type=author_filter.type,
+            author_identifier=first_author.value,
+            author_identifier_type=author_type,
         )
     ).first_page()
 

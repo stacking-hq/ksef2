@@ -1,4 +1,7 @@
+import pytest
 from polyfactory import BaseFactory
+
+from ksef2 import KSeFValidationError
 
 from ksef2._clients.certificates import CertificatesClient
 from ksef2._core.routes import CertificateRoutes
@@ -54,6 +57,90 @@ class TestCertificatesClient:
         call = fake_transport.calls[0]
         assert call.method == "GET"
         assert str(call.path) == CertificateRoutes.ENROLLMENT_DATA
+
+    def test_get_enrollment_data_for_a_context(
+        self,
+        certificates_client: CertificatesClient,
+        fake_transport: FakeTransport,
+    ):
+        fake_transport.enqueue(
+            {
+                "commonName": "Firma",
+                "countryName": "PL",
+                "organizationalUnitName": "internalid-5265877635-12345",
+            }
+        )
+
+        result = certificates_client.get_enrollment_data(
+            context_identifier=certificates.CertificateContextIdentifier(
+                type="internal_id", value="5265877635-12345"
+            )
+        )
+
+        assert result.organizational_unit_name == "internalid-5265877635-12345"
+        call = fake_transport.calls[0]
+        assert call.params is not None
+        assert dict(call.params) == {
+            "contextIdentifierType": "InternalId",
+            "contextIdentifierValue": "5265877635-12345",
+        }
+
+    def test_get_enrollment_data_without_context_sends_no_params(
+        self,
+        certificates_client: CertificatesClient,
+        fake_transport: FakeTransport,
+    ):
+        fake_transport.enqueue({"commonName": "Firma", "countryName": "PL"})
+
+        result = certificates_client.get_enrollment_data()
+
+        assert result.organizational_unit_name is None
+        call = fake_transport.calls[0]
+        assert not call.params
+
+    def test_context_identifier_rejects_unknown_type(self):
+        with pytest.raises(KSeFValidationError):
+            _ = certificates.CertificateContextIdentifier(
+                type="pesel",  # pyright: ignore[reportArgumentType]
+                value="1",
+            )
+
+    def test_list_filters_and_maps_context_identifier(
+        self,
+        certificates_client: CertificatesClient,
+        fake_transport: FakeTransport,
+    ):
+        item = CertificateListItemFactory.build(
+            contextIdentifier=spec.CertificateContextIdentifier(
+                type=spec.CertificateContextIdentifierType.PeppolId,
+                value="PPL123456",
+            )
+        )
+        unrestricted = CertificateListItemFactory.build(contextIdentifier=None)
+        fake_transport.enqueue(
+            spec.QueryCertificatesResponse(
+                certificates=[item, unrestricted], hasMore=False
+            ).model_dump(mode="json")
+        )
+
+        result = list(
+            certificates_client.list(
+                context_identifier=certificates.CertificateContextIdentifier(
+                    type="peppol_id", value="PPL"
+                )
+            )
+        )
+
+        assert result[
+            0
+        ].context_identifier == certificates.CertificateContextIdentifier(
+            type="peppol_id", value="PPL123456"
+        )
+        assert result[1].context_identifier is None
+        call = fake_transport.calls[0]
+        assert call.json is not None
+        assert call.json["contextIdentifierType"] == "PeppolId"
+        assert call.json["contextIdentifierValue"] == "PPL"
 
     def test_enroll(
         self,
